@@ -1,0 +1,5 @@
+import { useWorkspace } from '../../context/WorkspaceContext';
+import { useNews } from '../../hooks/useStockData';
+import { groupTitle, nextGroup } from './shared';
+
+export default function NewsPanel({ panelId }: { panelId: string }) { const { state, dispatch } = useWorkspace(); const meta = state.panelMeta[panelId]; const ticker = meta.group==='unlinked'?meta.ticker:(state.groupTickers[meta.group]||meta.ticker||'NVDA'); const {data}=useNews(ticker); return <div className="panel"><div className="panel-header"><button title={groupTitle(meta.group)} className={`group-dot ${meta.group}`} onClick={()=>dispatch({type:'SET_GROUP',panelId,group:nextGroup(meta.group)})}/><span>{ticker} NEWS</span><span className="spacer"/><button className="close-btn" onClick={()=>dispatch({type:'REMOVE_PANEL',id:panelId})}>×</button></div><div className="panel-content news-content">{(data||[]).slice(0,6).map((n:any)=><div className="news-item" key={n.url}><a href={n.url} target="_blank" rel="noreferrer">{n.title}</a><div className="news-meta">{n.provider} · {n.pub}</div></div>)}</div></div>; }
